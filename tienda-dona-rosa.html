@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tienda De Doña Rosa – Sistema de Gestión de Pedidos</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  /* ── Reset & Variables ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rosa: #c2185b;
+    --rosa-light: #f8bbd0;
+    --rosa-dark: #880e4f;
+    --cream: #fdf6ee;
+    --warm-white: #fffbf7;
+    --charcoal: #1a1a1a;
+    --muted: #6b5c52;
+    --border: #e8d5c4;
+    --success: #2e7d32;
+    --success-bg: #e8f5e9;
+    --warning: #e65100;
+    --warning-bg: #fff3e0;
+    --danger: #b71c1c;
+    --danger-bg: #ffebee;
+    --info: #01579b;
+    --info-bg: #e1f5fe;
+    --shadow: 0 2px 16px rgba(194,24,91,0.10);
+    --shadow-lg: 0 8px 40px rgba(194,24,91,0.15);
+    --radius: 14px;
+    --radius-sm: 8px;
+    --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--cream); }
+  ::-webkit-scrollbar-thumb { background: var(--rosa-light); border-radius: 8px; }
+
+  /* ── Header ── */
+  .header {
+    background: var(--charcoal);
+    color: white;
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-logo {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--rosa), var(--rosa-dark));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .header-subtitle {
+    font-size: 11px;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 1px;
+  }
+  .header-stats {
+    display: flex;
+    gap: 20px;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-pill span { color: var(--rosa-light); font-weight: 600; }
+
+  /* ── Layout ── */
+  .app-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    background: var(--warm-white);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+  .sidebar-section {
+    padding: 0 16px;
+    margin-bottom: 28px;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    padding: 0 8px;
+    margin-bottom: 8px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--transition);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item:hover { background: var(--rosa-light); color: var(--rosa-dark); }
+  .nav-item.active {
+    background: linear-gradient(135deg, var(--rosa), var(--rosa-dark));
+    color: white;
+    box-shadow: 0 4px 12px rgba(194,24,91,0.35);
+  }
+  .nav-item .icon { font-size: 18px; width: 22px; text-align: center; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--rosa);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+  }
+  .nav-item.active .nav-badge { background: rgba(255,255,255,0.3); }
+
+  /* ── Main Content ── */
+  .main-content {
+    padding: 32px;
+    max-width: 1200px;
+  }
+
+  /* ── Page Title ── */
+  .page-header {
+    margin-bottom: 28px;
+  }
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--charcoal);
+    line-height: 1.2;
+  }
+  .page-title em {
+    color: var(--rosa);
+    font-style: italic;
+  }
+  .page-desc {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    transition: box-shadow var(--transition);
+  }
+  .card:hover { box-shadow: var(--shadow-lg); }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--charcoal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── Stats Grid ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform var(--transition), box-shadow var(--transition);
+  }
+  .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .stat-card.total::before { background: var(--charcoal); }
+  .stat-card.progress::before { background: var(--rosa); }
+  .stat-card.completed::before { background: var(--success); }
+  .stat-card.delivered::before { background: var(--info); }
+  .stat-card.rejected::before { background: var(--danger); }
+  .stat-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-card.total .stat-number { color: var(--charcoal); }
+  .stat-card.progress .stat-number { color: var(--rosa); }
+  .stat-card.completed .stat-number { color: var(--success); }
+  .stat-card.delivered .stat-number { color: var(--info); }
+  .stat-card.rejected .stat-number { color: var(--danger); }
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all var(--transition);
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--rosa), var(--rosa-dark));
+    color: white;
+    box-shadow: 0 4px 12px rgba(194,24,91,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(194,24,91,0.4); }
+  .btn-secondary {
+    background: var(--warm-white);
+    color: var(--charcoal);
+    border: 1.5px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--rosa); color: var(--rosa); }
+  .btn-success {
+    background: linear-gradient(135deg, #388e3c, #1b5e20);
+    color: white;
+    box-shadow: 0 4px 12px rgba(56,142,60,0.3);
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #e53935, #b71c1c);
+    color: white;
+    box-shadow: 0 4px 12px rgba(229,57,53,0.3);
+  }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+  /* ── Forms ── */
+  .form-group { margin-bottom: 18px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 7px;
+  }
+  .form-control {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--warm-white);
+    color: var(--charcoal);
+    transition: border-color var(--transition);
+    outline: none;
+  }
+  .form-control:focus { border-color: var(--rosa); box-shadow: 0 0 0 3px rgba(194,24,91,0.10); }
+  select.form-control { cursor: pointer; }
+  textarea.form-control { resize: vertical; min-height: 80px; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f0e6dc;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(194,24,91,0.03); }
+  .mono { font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  /* ── Status Badge ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .badge-pending { background: #fff8e1; color: #f57f17; }
+  .badge-progress { background: #e8eaf6; color: #283593; }
+  .badge-success { background: var(--success-bg); color: var(--success); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); }
+  .badge-info { background: var(--info-bg); color: var(--info); }
+  .badge-warning { background: var(--warning-bg); color: var(--warning); }
+  .badge-completed { background: var(--charcoal); color: white; }
+
+  /* ── Timeline ── */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .timeline-item {
+    display: flex;
+    gap: 14px;
+    padding-bottom: 20px;
+    position: relative;
+  }
+  .timeline-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 17px;
+    top: 36px;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  .timeline-dot {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--rosa-light), var(--rosa));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(194,24,91,0.25);
+  }
+  .timeline-content { flex: 1; padding-top: 4px; }
+  .timeline-status { font-size: 11px; font-weight: 700; color: var(--rosa-dark); text-transform: uppercase; letter-spacing: 0.5px; }
+  .timeline-actor { font-size: 12px; font-weight: 500; color: var(--charcoal); margin-top: 1px; }
+  .timeline-notes { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .timeline-time { font-size: 10px; color: #bbb; margin-top: 4px; font-family: 'DM Mono', monospace; }
+
+  /* ── Workflow Steps ── */
+  .workflow-steps {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding: 8px 0;
+    margin-bottom: 28px;
+  }
+  .workflow-step {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-shrink: 0;
+  }
+  .step-box {
+    background: var(--warm-white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: default;
+  }
+  .step-box.active { background: var(--rosa); border-color: var(--rosa); color: white; }
+  .step-box.done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+  .step-box.failed { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+  .step-arrow { color: var(--border); font-size: 16px; padding: 0 4px; }
+
+  /* ── Role Colors ── */
+  .role-shipping { color: #5c6bc0; }
+  .role-buyer { color: #00897b; }
+  .role-supervisor { color: #e65100; }
+  .role-seller { color: var(--rosa-dark); }
+  .role-receive { color: #6a1b9a; }
+
+  /* ── Product Grid ── */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .product-card {
+    background: var(--warm-white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .product-card:hover { border-color: var(--rosa); transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .product-card.selected { border-color: var(--rosa); background: #fff0f6; }
+  .product-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 22px; height: 22px;
+    background: var(--rosa);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    line-height: 22px;
+    text-align: center;
+  }
+  .product-name { font-size: 13px; font-weight: 600; color: var(--charcoal); margin-bottom: 4px; }
+  .product-cat { font-size: 10px; color: var(--rosa); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .product-price { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 500; color: var(--rosa-dark); }
+  .product-stock { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .qty-input {
+    margin-top: 10px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .product-card.selected .qty-input { display: flex; }
+  .qty-input input {
+    width: 60px;
+    padding: 4px 8px;
+    border: 1.5px solid var(--rosa);
+    border-radius: 6px;
+    font-size: 13px;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── Modals ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,26,26,0.55);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    transition: opacity var(--transition);
+    pointer-events: none;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--warm-white);
+    border-radius: 18px;
+    padding: 32px;
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.25);
+    transform: translateY(20px);
+    transition: transform var(--transition);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .modal-subtitle { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+  /* ── Toast ── */
+  .toast-container { position: fixed; bottom: 28px; right: 28px; z-index: 2000; display: flex; flex-direction: column; gap: 10px; }
+  .toast {
+    background: var(--charcoal);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    max-width: 340px;
+  }
+  .toast.show { transform: translateX(0); }
+  .toast.success { border-left: 4px solid #66bb6a; }
+  .toast.error { border-left: 4px solid #ef5350; }
+  .toast.info { border-left: 4px solid #42a5f5; }
+
+  /* ── Alert ── */
+  .alert {
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alert-info { background: var(--info-bg); color: var(--info); border-left: 4px solid var(--info); }
+  .alert-warning { background: var(--warning-bg); color: var(--warning); border-left: 4px solid var(--warning); }
+  .alert-success { background: var(--success-bg); color: var(--success); border-left: 4px solid var(--success); }
+
+  /* ── Divider ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+  /* ── Flex helpers ── */
+  .flex { display: flex; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .flex-gap { display: flex; align-items: center; gap: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-16 { margin-bottom: 16px; }
+  .text-muted { color: var(--muted); font-size: 13px; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .fw-700 { font-weight: 700; }
+
+  /* ── Empty State ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 56px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--charcoal); margin-bottom: 8px; }
+  .empty-desc { font-size: 14px; }
+
+  /* ── Search bar ── */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--warm-white);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    margin-bottom: 16px;
+    transition: border-color var(--transition);
+  }
+  .search-bar:focus-within { border-color: var(--rosa); }
+  .search-bar input {
+    border: none;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: transparent;
+    flex: 1;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .app-layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main-content { padding: 20px 16px; }
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeInUp 0.4s ease both; }
+
+  /* ── Hidden ── */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">🌹</div>
+    <div>
+      <div class="header-title">Tienda De Doña Rosa</div>
+      <div class="header-subtitle">Sistema de Gestión de Pedidos</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat-pill">📦 <span id="hdr-total">0</span> pedidos</div>
+    <div class="stat-pill">⏳ <span id="hdr-progress">0</span> en curso</div>
+    <div class="stat-pill">✅ <span id="hdr-completed">0</span> completados</div>
+  </div>
+</header>
+
+<!-- ── Layout ── -->
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Principal</div>
+      <button class="nav-item active" onclick="showView('dashboard')" id="nav-dashboard">
+        <span class="icon">📊</span> Tablero
+      </button>
+      <button class="nav-item" onclick="showView('orders')" id="nav-orders">
+        <span class="icon">📋</span> Pedidos
+        <span class="nav-badge" id="badge-orders">0</span>
+      </button>
+      <button class="nav-item" onclick="showView('products')" id="nav-products">
+        <span class="icon">🛒</span> Catálogo
+      </button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Roles</div>
+      <button class="nav-item" onclick="showView('shipping')" id="nav-shipping">
+        <span class="icon">🚢</span> Oficina de Envíos
+      </button>
+      <button class="nav-item" onclick="showView('buyer')" id="nav-buyer">
+        <span class="icon">🤝</span> Agente Comprador
+      </button>
+      <button class="nav-item" onclick="showView('supervisor')" id="nav-supervisor">
+        <span class="icon">👔</span> Supervisor
+        <span class="nav-badge" id="badge-supervisor">0</span>
+      </button>
+      <button class="nav-item" onclick="showView('seller')" id="nav-seller">
+        <span class="icon">💼</span> Vendedor
+        <span class="nav-badge" id="badge-seller">0</span>
+      </button>
+      <button class="nav-item" onclick="showView('receive')" id="nav-receive">
+        <span class="icon">📥</span> Agente Receptor
+        <span class="nav-badge" id="badge-receive">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="view-dashboard" class="fade-in">
+      <div class="page-header">
+        <div class="page-title">Bienvenida, <em>Doña Rosa</em> 🌹</div>
+        <div class="page-desc">Resumen general del sistema de gestión de pedidos</div>
+      </div>
+
+      <div class="stats-grid" id="stats-grid"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📋 Últimos Pedidos</div>
+          <div id="recent-orders-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🔄 Flujo del Proceso</div>
+          <div style="font-size:12px;color:var(--muted);line-height:1.7;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="width:28px;height:28px;background:var(--rosa);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0;">1</span><span><strong>Oficina de Envíos</strong> prepara la requisición</span></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="width:28px;height:28px;background:#5c6bc0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0;">2</span><span><strong>Agente Comprador</strong> prepara la RFQ</span></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="width:28px;height:28px;background:#e65100;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0;">3</span><span><strong>Supervisor</strong> evalúa y aprueba (si es necesario)</span></div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="width:28px;height:28px;background:#c2185b;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0;">4</span><span><strong>Vendedor</strong> prepara cotización y procesa pedido</span></div>
+            <div style="display:flex;align-items:center;gap:8px;"><span style="width:28px;height:28px;background:#6a1b9a;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:700;flex-shrink:0;">5</span><span><strong>Agente Receptor</strong> confirma entrega</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ORDERS LIST ── -->
+    <div id="view-orders" class="fade-in hidden">
+      <div class="page-header flex-between">
+        <div>
+          <div class="page-title">Todos los <em>Pedidos</em></div>
+          <div class="page-desc">Lista completa de órdenes en el sistema</div>
+        </div>
+      </div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" id="order-search" placeholder="Buscar por ID, estado..." oninput="filterOrders()"/>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table id="orders-table">
+            <thead>
+              <tr>
+                <th>ID Pedido</th>
+                <th>Estado</th>
+                <th>Requisición</th>
+                <th>Productos</th>
+                <th>Total</th>
+                <th>Fecha</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PRODUCTS CATALOG ── -->
+    <div id="view-products" class="fade-in hidden">
+      <div class="page-header">
+        <div class="page-title"><em>Catálogo</em> de Productos</div>
+        <div class="page-desc">Inventario disponible en Tienda De Doña Rosa</div>
+      </div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" id="product-search" placeholder="Buscar producto..." oninput="filterProducts()"/>
+        <select id="cat-filter" class="form-control" style="width:140px;padding:4px 10px;" onchange="filterProducts()">
+          <option value="">Todas las categorías</option>
+        </select>
+      </div>
+      <div class="product-grid" id="products-grid"></div>
+    </div>
+
+    <!-- ── SHIPPING OFFICE ── -->
+    <div id="view-shipping" class="fade-in hidden">
+      <div class="page-header">
+        <div class="page-title"><em>Oficina</em> de Envíos 🚢</div>
+        <div class="page-desc">Preparar nuevas requisiciones de productos</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📝 Nueva Requisición</div>
+          <div class="form-group">
+            <label class="form-label">Nombre del Responsable</label>
+            <input class="form-control" id="sh-officer" type="text" placeholder="Ej: María Rodríguez" value="María Rodríguez"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Descripción / Motivo</label>
+            <textarea class="form-control" id="sh-desc" placeholder="Describa la necesidad...">Reposición mensual de inventario básico</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Prioridad</label>
+            <select class="form-control" id="sh-priority">
+              <option value="LOW">🟢 Baja</option>
+              <option value="MEDIUM" selected>🟡 Media</option>
+              <option value="HIGH">🔴 Alta</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Seleccione Productos (clic para agregar)</label>
+            <div id="sh-products-grid" class="product-grid" style="grid-template-columns:repeat(auto-fill,minmax(170px,1fr));"></div>
+          </div>
+          <div id="sh-selected-summary" class="alert alert-info hidden">
+            <span>🛒</span><span id="sh-summary-text">0 productos seleccionados</span>
+          </div>
+          <button class="btn btn-primary" onclick="createRequisition()" style="width:100%;">
+            🚀 Crear Requisición
+          </button>
+        </div>
+        <div class="card">
+          <div class="card-title">📜 Requisiciones Recientes</div>
+          <div id="requisitions-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BUYER AGENT ── -->
+    <div id="view-buyer" class="fade-in hidden">
+      <div class="page-header">
+        <div class="page-title">Agente <em>Comprador</em> 🤝</div>
+        <div class="page-desc">Preparar solicitudes de cotización (RFQ)</div>
+      </div>
+      <div class="alert alert-info"><span>ℹ️</span> Seleccione un pedido en estado "Solicitud de Cotización" para procesar la RFQ.</div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">Su Nombre</label>
+          <input class="form-control" id="buyer-name" value="Carlos Pérez"/>
+        </div>
+        <div class="card-title mt-16">📋 Pedidos para RFQ</div>
+        <div id="buyer-orders-list"></div>
+      </div>
+    </div>
+
+    <!-- ── SUPERVISOR ── -->
+    <div id="view-supervisor" class="fade-in hidden">
+      <div class="page-header">
+        <div class="page-title"><em>Supervisor</em> 👔</div>
+        <div class="page-desc">Evaluar y aprobar solicitudes de cotización</div>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">Su Nombre</label>
+          <input class="form-control" id="sup-name" value="Ana Gómez"/>
+        </div>
+        <div class="card-title mt-16">⏳ Pedidos en Revisión</div>
+        <div id="supervisor-orders-list"></div>
+      </div>
+    </div>
+
+    <!-- ── SELLER ── -->
+    <div id="view-seller" class="fade-in hidden">
+      <div class="page-header">
+        <div class="page-title"><em>Vendedor</em> 💼</div>
+        <div class="page-desc">Gestionar cotizaciones y procesar pedidos</div>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">Su Nombre</label>
+          <input class="form-control" id="seller-name" value="Luis Martínez"/>
+        </div>
+        <div class="card-title mt-16">📦 Pedidos por Atender</div>
+        <div id="seller-orders-list"></div>
+      </div>
+    </div>
+
+    <!-- ── RECEIVE AGENT ── -->
+    <div id="view-receive" class="fade-in hidden">
+      <div class="page-header">
+        <div class="page-title">Agente <em>Receptor</em> 📥</div>
+        <div class="page-desc">Confirmar recepción de productos entregados</div>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">Su Nombre</label>
+          <input class="form-control" id="recv-name" value="Sandra López"/>
+        </div>
+        <div class="card-title mt-16">🚚 Pedidos por Recibir</div>
+        <div id="receive-orders-list"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── ORDER DETAIL MODAL ── -->
+<div class="modal-overlay" id="modal-order">
+  <div class="modal">
+    <div class="modal-title" id="modal-order-title">Detalle del Pedido</div>
+    <div class="modal-subtitle" id="modal-order-id"></div>
+    <div id="modal-order-content"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-order')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SELLER QUOTE MODAL ── -->
+<div class="modal-overlay" id="modal-seller-quote">
+  <div class="modal">
+    <div class="modal-title">Preparar Cotización</div>
+    <div class="modal-subtitle" id="modal-sq-id"></div>
+    <div id="modal-sq-items"></div>
+    <div class="form-group mt-16">
+      <label class="form-label">Notas de la Cotización</label>
+      <textarea class="form-control" id="modal-sq-notes" placeholder="Observaciones, condiciones..."></textarea>
+    </div>
+    <div class="alert alert-info"><span>💡</span><span id="modal-sq-total">Total: $0</span></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-seller-quote')">Cancelar</button>
+      <button class="btn btn-primary" onclick="submitQuote()">📤 Enviar Cotización</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TOAST CONTAINER ── -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- ══════════════════════════════════════════════
+     TYPESCRIPT-STYLE LOGIC (compiled inline)
+     All classes follow OOP patterns
+  ══════════════════════════════════════════════ -->
+<script>
+"use strict";
+
+// ─── LinkedList Data Structure ────────────────────────────
+
+class ListNode {
+  constructor(data) {
+    this.data = data;
+    this.next = null;
+  }
+}
+
+class LinkedList {
+  constructor() {
+    this.head = null;
+    this._size = 0;
+  }
+  get size() { return this._size; }
+  isEmpty() { return this._size === 0; }
+
+  append(data) {
+    const node = new ListNode(data);
+    if (!this.head) { this.head = node; }
+    else {
+      let cur = this.head;
+      while (cur.next) cur = cur.next;
+      cur.next = node;
+    }
+    this._size++;
+  }
+
+  find(pred) {
+    let cur = this.head;
+    while (cur) { if (pred(cur.data)) return cur.data; cur = cur.next; }
+    return null;
+  }
+
+  filter(pred) {
+    const res = [];
+    let cur = this.head;
+    while (cur) { if (pred(cur.data)) res.push(cur.data); cur = cur.next; }
+    return res;
+  }
+
+  update(pred, updater) {
+    let cur = this.head;
+    while (cur) { if (pred(cur.data)) { cur.data = updater(cur.data); return true; } cur = cur.next; }
+    return false;
+  }
+
+  toArray() {
+    const res = [];
+    let cur = this.head;
+    while (cur) { res.push(cur.data); cur = cur.next; }
+    return res;
+  }
+
+  forEach(cb) {
+    let cur = this.head; let i = 0;
+    while (cur) { cb(cur.data, i); cur = cur.next; i++; }
+  }
+}
+
+// ─── ID Generator ────────────────────────────────────────
+
+class IdGenerator {
+  static counters = new Map();
+  static generate(prefix) {
+    const c = (this.counters.get(prefix) ?? 0) + 1;
+    this.counters.set(prefix, c);
+    return `${prefix}-${String(c).padStart(4,'0')}`;
+  }
+}
+
+// ─── Models ──────────────────────────────────────────────
+
+class Product {
+  constructor(name, desc, price, stock, category) {
+    this.id = IdGenerator.generate('PROD');
+    this.name = name;
+    this.description = desc;
+    this.unitPrice = price;
+    this.stock = stock;
+    this.category = category;
+  }
+}
+
+class Requisition {
+  constructor(requestedBy, description, items, priority='MEDIUM') {
+    this.id = IdGenerator.generate('REQ');
+    this.requestedBy = requestedBy;
+    this.description = description;
+    this.items = items;
+    this.priority = priority;
+    this.createdAt = new Date();
+  }
+}
+
+class Quote {
+  constructor(orderId, items, notes='', isRevised=false) {
+    this.id = IdGenerator.generate('QT');
+    this.orderId = orderId;
+    this.items = items;
+    this.totalAmount = items.reduce((s,i)=>s+i.totalPrice,0);
+    this.notes = notes;
+    this.createdAt = new Date();
+    this.isRevised = isRevised;
+    const v = new Date(); v.setDate(v.getDate()+7);
+    this.validUntil = v;
+  }
+}
+
+class Invoice {
+  constructor(orderId, amount, deliveryNote) {
+    this.id = IdGenerator.generate('INV');
+    this.orderId = orderId;
+    this.amount = amount;
+    this.deliveryNote = deliveryNote;
+    this.issuedAt = new Date();
+    this.isPaid = false;
+  }
+}
+
+class Order {
+  constructor(requisitionId, shippingOffice, items) {
+    this.id = IdGenerator.generate('ORD');
+    this.requisitionId = requisitionId;
+    this.status = 'QUOTE_REQUESTED';
+    this.shippingOffice = shippingOffice;
+    this.buyerAgent = '';
+    this.supervisor = '';
+    this.seller = '';
+    this.receiveAgent = '';
+    this.items = items;
+    this.quote = null;
+    this.invoice = null;
+    this.notes = '';
+    this.needsSupervisorReview = false;
+    this.createdAt = new Date();
+    this.updatedAt = new Date();
+    this.history = [];
+  }
+  transition(newStatus, actor, role, notes='') {
+    this.history.push({ timestamp: new Date(), status: newStatus, actor, role, notes });
+    this.status = newStatus;
+    this.updatedAt = new Date();
+  }
+}
+
+// ─── Repositories (LinkedList-backed) ────────────────────
+
+class ProductCatalog {
+  constructor() {
+    this._list = new LinkedList();
+    this._seed();
+  }
+  _seed() {
+    const data = [
+      ['Arroz Diana 5kg','Arroz blanco premium bolsa 5kg',18500,150,'Granos'],
+      ['Aceite Girasol 1L','Aceite vegetal de girasol 1L',12000,80,'Aceites'],
+      ['Azúcar Blanca 5kg','Azúcar refinada bolsa 5kg',22000,100,'Dulces'],
+      ['Frijol Bola Roja 1kg','Frijol bola roja seleccionado',8500,200,'Granos'],
+      ['Sal Marina 1kg','Sal marina yodada bolsa 1kg',3500,300,'Condimentos'],
+      ['Harina de Trigo 1kg','Harina todo uso bolsa 1kg',6000,120,'Harinas'],
+      ['Leche en Polvo 400g','Leche entera en polvo 400g',28000,60,'Lácteos'],
+      ['Café Molido 500g','Café molido premium 500g',35000,75,'Bebidas'],
+      ['Chocolate en Polvo 500g','Cacao en polvo sin azúcar',24000,50,'Bebidas'],
+      ['Lentejas 500g','Lentejas seleccionadas 500g',7200,180,'Granos'],
+      ['Pasta Espagueti 500g','Pasta de sémola 500g',5500,250,'Pastas'],
+      ['Atún en Agua 180g','Atún en agua lata 180g',9800,400,'Conservas'],
+      ['Mayonesa 500ml','Mayonesa frasco 500ml',15000,90,'Condimentos'],
+      ['Ketchup 400g','Salsa de tomate frasco 400g',12500,110,'Condimentos'],
+      ['Jabón de Tocador 125g','Jabón antibacterial barra 125g',4500,500,'Aseo'],
+    ];
+    data.forEach(([n,d,p,s,c]) => this._list.append(new Product(n,d,p,s,c)));
+  }
+  getAll() { return this._list.toArray(); }
+  findById(id) { return this._list.find(p=>p.id===id); }
+  getCategories() { return [...new Set(this.getAll().map(p=>p.category))].sort(); }
+}
+
+class OrderRepository {
+  constructor() { this._list = new LinkedList(); }
+  save(order) {
+    const exists = this._list.find(o=>o.id===order.id);
+    if (exists) { this._list.update(o=>o.id===order.id, ()=>order); }
+    else { this._list.append(order); }
+  }
+  findById(id) { return this._list.find(o=>o.id===id); }
+  getAll() { return this._list.toArray(); }
+  findByStatus(status) { return this._list.filter(o=>o.status===status); }
+  get count() { return this._list.size; }
+}
+
+class RequisitionRepository {
+  constructor() { this._list = new LinkedList(); }
+  save(req) { this._list.append(req); }
+  getAll() { return this._list.toArray(); }
+}
+
+// ─── Workflow Service ─────────────────────────────────────
+
+class OrderWorkflowService {
+  constructor(orderRepo, reqRepo, catalog) {
+    this.orderRepo = orderRepo;
+    this.reqRepo = reqRepo;
+    this.catalog = catalog;
+  }
+
+  createRequisition(officer, description, selectedItems, priority) {
+    const items = selectedItems.map(si => {
+      const p = this.catalog.findById(si.productId);
+      return { productId: p.id, productName: p.name, quantity: si.quantity, unitPrice: p.unitPrice, totalPrice: p.unitPrice * si.quantity };
+    });
+    const req = new Requisition(officer, description, items, priority);
+    this.reqRepo.save(req);
+    const order = new Order(req.id, officer, items);
+    order.transition('QUOTE_REQUESTED', officer, 'SHIPPING_OFFICE', 'Requisición preparada y enviada');
+    this.orderRepo.save(order);
+    return { req, order };
+  }
+
+  buyerPrepareRFQ(orderId, buyerAgent, needsReview) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    o.buyerAgent = buyerAgent;
+    o.needsSupervisorReview = needsReview;
+    if (needsReview) { o.transition('QUOTE_UNDER_REVIEW', buyerAgent, 'BUYER_AGENT', 'RFQ enviada a revisión del supervisor'); }
+    else { o.transition('QUOTE_SENT', buyerAgent, 'BUYER_AGENT', 'RFQ enviada directamente al vendedor'); }
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  supervisorEvaluate(orderId, supervisor, approves, notes) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    o.supervisor = supervisor;
+    if (approves) { o.transition('QUOTE_SENT', supervisor, 'SUPERVISOR', `Aprobado: ${notes}`); }
+    else { o.transition('QUOTE_REJECTED', supervisor, 'SUPERVISOR', `Rechazado: ${notes}`); }
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  sellerReviewRequest(orderId, seller, decidesToQuote, notes) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    o.seller = seller;
+    if (decidesToQuote) { o.transition('QUOTE_APPROVED', seller, 'SELLER', `Decide cotizar: ${notes}`); }
+    else { o.transition('QUOTE_DECLINED', seller, 'SELLER', `No cotiza: ${notes}`); }
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  sellerPrepareQuote(orderId, seller, quoteItems, notes) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    o.quote = new Quote(orderId, quoteItems, notes);
+    o.transition('QUOTE_SENT', seller, 'SELLER', 'Cotización preparada y enviada al comprador');
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  buyerReviewQuote(orderId, buyerAgent, isAcceptable, notes) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    if (isAcceptable) { o.transition('ORDER_PLACED', buyerAgent, 'BUYER_AGENT', `Cotización aceptada: ${notes}`); }
+    else { o.transition('QUOTE_DECLINED', buyerAgent, 'BUYER_AGENT', `Cotización rechazada: ${notes}`); }
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  sellerOrderReview(orderId, seller, accepts, notes) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    if (accepts) { o.transition('ORDER_ACCEPTED', seller, 'SELLER', `Pedido aceptado: ${notes}`); }
+    else {
+      // revised quote
+      o.quote = new Quote(orderId, o.items, notes, true);
+      o.transition('ORDER_REJECTED', seller, 'SELLER', `Pedido rechazado, cotización revisada enviada: ${notes}`);
+    }
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  sellerFulfill(orderId, seller) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    o.transition('FULFILLING', seller, 'SELLER', 'Preparando pedido para despacho');
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  generateInvoice(orderId, seller, deliveryNote) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    const amount = o.quote ? o.quote.totalAmount : o.items.reduce((s,i)=>s+i.totalPrice,0);
+    o.invoice = new Invoice(orderId, amount, deliveryNote);
+    o.transition('INVOICED', seller, 'SELLER', `Factura ${o.invoice.id} generada`);
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  receivePayment(orderId, seller) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    if (o.invoice) o.invoice.isPaid = true;
+    o.transition('PAYMENT_RECEIVED', seller, 'SELLER', 'Pago recibido del cliente');
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  confirmDelivery(orderId, agent, notes) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    o.receiveAgent = agent;
+    o.transition('DELIVERED', agent, 'RECEIVE_AGENT', `Producto recibido: ${notes}`);
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  completeOrder(orderId, agent) {
+    const o = this.orderRepo.findById(orderId);
+    if (!o) return null;
+    o.transition('COMPLETED', agent, 'RECEIVE_AGENT', 'Pedido completado satisfactoriamente ✅');
+    this.orderRepo.save(o);
+    return o;
+  }
+
+  getStats() {
+    const orders = this.orderRepo.getAll();
+    const inProgress = ['QUOTE_REQUESTED','QUOTE_UNDER_REVIEW','QUOTE_APPROVED','QUOTE_SENT',
+      'ORDER_PLACED','ORDER_REVIEW','ORDER_ACCEPTED','FULFILLING','INVOICED','PAYMENT_RECEIVED'];
+    const rejected = ['QUOTE_REJECTED','QUOTE_DECLINED','ORDER_REJECTED'];
+    return {
+      total: orders.length,
+      pending: orders.filter(o=>o.status==='PENDING_REQUISITION').length,
+      inProgress: orders.filter(o=>inProgress.includes(o.status)).length,
+      delivered: orders.filter(o=>o.status==='DELIVERED').length,
+      completed: orders.filter(o=>o.status==='COMPLETED').length,
+      rejected: orders.filter(o=>rejected.includes(o.status)).length,
+    };
+  }
+}
+
+// ─── App Initialization ───────────────────────────────────
+
+const catalog = new ProductCatalog();
+const orderRepo = new OrderRepository();
+const reqRepo = new RequisitionRepository();
+const workflow = new OrderWorkflowService(orderRepo, reqRepo, catalog);
+
+let currentView = 'dashboard';
+let pendingQuoteOrderId = null;
+let shSelectedProducts = new Map(); // productId => {product, qty}
+
+// ─── Helpers ─────────────────────────────────────────────
+
+const fmt = n => new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',minimumFractionDigits:0}).format(n);
+const fmtDate = d => new Intl.DateTimeFormat('es-CO',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+
+function statusBadge(status) {
+  const map = {
+    QUOTE_REQUESTED: ['badge-pending','⏳','Solicitud Cotización'],
+    QUOTE_UNDER_REVIEW: ['badge-progress','🔍','En Revisión'],
+    QUOTE_APPROVED: ['badge-progress','✔','Aprobada'],
+    QUOTE_REJECTED: ['badge-danger','✗','Rechazada'],
+    QUOTE_SENT: ['badge-info','📤','Cotización Enviada'],
+    QUOTE_DECLINED: ['badge-danger','⊘','Cotización Declinada'],
+    ORDER_PLACED: ['badge-progress','📋','Pedido Colocado'],
+    ORDER_ACCEPTED: ['badge-success','✅','Pedido Aceptado'],
+    ORDER_REJECTED: ['badge-danger','✗','Pedido Rechazado'],
+    FULFILLING: ['badge-warning','🔄','En Preparación'],
+    INVOICED: ['badge-info','🧾','Facturado'],
+    PAYMENT_RECEIVED: ['badge-success','💰','Pago Recibido'],
+    DELIVERED: ['badge-info','📦','Entregado'],
+    COMPLETED: ['badge-completed','🌹','Completado'],
+    PENDING_REQUISITION: ['badge-pending','📝','Pendiente'],
+  };
+  const [cls, icon, label] = map[status] ?? ['badge-pending','?',status];
+  return `<span class="badge ${cls}">${icon} ${label}</span>`;
+}
+
+function priorityBadge(p) {
+  if (p==='HIGH') return '<span class="badge badge-danger">🔴 Alta</span>';
+  if (p==='MEDIUM') return '<span class="badge badge-warning">🟡 Media</span>';
+  return '<span class="badge badge-success">🟢 Baja</span>';
+}
+
+function roleIcon(role) {
+  return {SHIPPING_OFFICE:'🚢',BUYER_AGENT:'🤝',SUPERVISOR:'👔',SELLER:'💼',RECEIVE_AGENT:'📥'}[role]??'👤';
+}
+
+// ─── Toast ────────────────────────────────────────────────
+
+function showToast(msg, type='info') {
+  const icons = {success:'✅',error:'❌',info:'ℹ️'};
+  const div = document.createElement('div');
+  div.className = `toast ${type}`;
+  div.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toasts').appendChild(div);
+  setTimeout(()=>div.classList.add('show'),10);
+  setTimeout(()=>{ div.classList.remove('show'); setTimeout(()=>div.remove(),300); },3500);
+}
+
+// ─── Modal ────────────────────────────────────────────────
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if(e.target===el) el.classList.remove('open'); });
+});
+
+// ─── View Routing ─────────────────────────────────────────
+
+function showView(view) {
+  document.querySelectorAll('[id^="view-"]').forEach(el=>el.classList.add('hidden'));
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const vEl = document.getElementById(`view-${view}`);
+  if(vEl) { vEl.classList.remove('hidden'); vEl.classList.remove('fade-in'); void vEl.offsetWidth; vEl.classList.add('fade-in'); }
+  const nEl = document.getElementById(`nav-${view}`);
+  if(nEl) nEl.classList.add('active');
+  currentView = view;
+
+  if(view==='dashboard') renderDashboard();
+  if(view==='orders') renderOrdersTable();
+  if(view==='products') renderProductsCatalog();
+  if(view==='shipping') renderShippingView();
+  if(view==='buyer') renderBuyerView();
+  if(view==='supervisor') renderSupervisorView();
+  if(view==='seller') renderSellerView();
+  if(view==='receive') renderReceiveView();
+  updateHeaderStats();
+  updateBadges();
+}
+
+// ─── Header Stats ─────────────────────────────────────────
+
+function updateHeaderStats() {
+  const s = workflow.getStats();
+  document.getElementById('hdr-total').textContent = s.total;
+  document.getElementById('hdr-progress').textContent = s.inProgress;
+  document.getElementById('hdr-completed').textContent = s.completed;
+}
+
+function updateBadges() {
+  const all = orderRepo.getAll();
+  document.getElementById('badge-orders').textContent = all.length;
+  document.getElementById('badge-supervisor').textContent = all.filter(o=>o.status==='QUOTE_UNDER_REVIEW').length;
+  document.getElementById('badge-seller').textContent = all.filter(o=>['QUOTE_SENT','QUOTE_APPROVED','ORDER_PLACED','ORDER_ACCEPTED','FULFILLING','INVOICED'].includes(o.status)).length;
+  document.getElementById('badge-receive').textContent = all.filter(o=>['PAYMENT_RECEIVED','DELIVERED'].includes(o.status)).length;
+}
+
+// ─── Dashboard ────────────────────────────────────────────
+
+function renderDashboard() {
+  const s = workflow.getStats();
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card total"><div class="stat-number">${s.total}</div><div class="stat-label">Total Pedidos</div></div>
+    <div class="stat-card progress"><div class="stat-number">${s.inProgress}</div><div class="stat-label">En Proceso</div></div>
+    <div class="stat-card completed"><div class="stat-number">${s.completed}</div><div class="stat-label">Completados</div></div>
+    <div class="stat-card delivered"><div class="stat-number">${s.delivered}</div><div class="stat-label">Entregados</div></div>
+    <div class="stat-card rejected"><div class="stat-number">${s.rejected}</div><div class="stat-label">Rechazados</div></div>
+  `;
+
+  const recent = orderRepo.getAll().slice(-6).reverse();
+  const recEl = document.getElementById('recent-orders-list');
+  if(!recent.length) { recEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Sin pedidos aún</div><div class="empty-desc">Cree su primera requisición</div></div>`; return; }
+  recEl.innerHTML = `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>${
+    recent.map(o=>`<tr><td class="mono">${o.id}</td><td>${statusBadge(o.status)}</td><td class="text-muted" style="font-size:11px;">${fmtDate(o.createdAt)}</td></tr>`).join('')
+  }</tbody></table></div>`;
+}
+
+// ─── Orders Table ─────────────────────────────────────────
+
+function renderOrdersTable() {
+  const orders = orderRepo.getAll().reverse();
+  const tbody = document.getElementById('orders-tbody');
+  if(!orders.length) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">No hay pedidos</div></div></td></tr>`; return; }
+  tbody.innerHTML = orders.map(o=>{
+    const total = o.quote ? fmt(o.quote.totalAmount) : fmt(o.items.reduce((s,i)=>s+i.totalPrice,0));
+    return `<tr>
+      <td class="mono">${o.id}</td>
+      <td>${statusBadge(o.status)}</td>
+      <td class="mono" style="font-size:11px;">${o.requisitionId}</td>
+      <td>${o.items.length} producto(s)</td>
+      <td class="fw-700" style="color:var(--rosa-dark);">${total}</td>
+      <td style="font-size:11px;color:var(--muted);">${fmtDate(o.createdAt)}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="viewOrder('${o.id}')">👁 Ver</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterOrders() {
+  const q = document.getElementById('order-search').value.toLowerCase();
+  document.querySelectorAll('#orders-tbody tr').forEach(row=>{
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+// ─── Products Catalog ─────────────────────────────────────
+
+function renderProductsCatalog() {
+  const products = catalog.getAll();
+  const cats = catalog.getCategories();
+  const catSel = document.getElementById('cat-filter');
+  catSel.innerHTML = '<option value="">Todas las categorías</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  renderProductGrid(products, 'products-grid', false);
+}
+
+function filterProducts() {
+  const q = document.getElementById('product-search').value.toLowerCase();
+  const cat = document.getElementById('cat-filter').value;
+  const filtered = catalog.getAll().filter(p=>
+    (p.name.toLowerCase().includes(q)||p.description.toLowerCase().includes(q)) && (!cat||p.category===cat)
+  );
+  renderProductGrid(filtered, 'products-grid', false);
+}
+
+function renderProductGrid(products, containerId, selectable) {
+  const el = document.getElementById(containerId);
+  if(!products.length) { el.innerHTML = `<p class="text-muted">No se encontraron productos.</p>`; return; }
+  el.innerHTML = products.map(p=>`
+    <div class="product-card ${selectable&&shSelectedProducts.has(p.id)?'selected':''}" 
+         onclick="${selectable?`toggleProduct('${p.id}')`:''}">
+      <div class="product-cat">${p.category}</div>
+      <div class="product-name">${p.name}</div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">${p.description}</div>
+      <div class="product-price">${fmt(p.unitPrice)}</div>
+      <div class="product-stock">Stock: ${p.stock} unidades</div>
+      ${selectable?`<div class="qty-input">
+        <label style="font-size:11px;color:var(--muted);">Cant:</label>
+        <input type="number" min="1" max="${p.stock}" value="${shSelectedProducts.get(p.id)?.qty||1}" 
+          id="qty-${p.id}" onclick="event.stopPropagation()" 
+          oninput="updateQty('${p.id}',this.value)"/>
+      </div>`:''}
+    </div>
+  `).join('');
+}
+
+// ─── Shipping View ────────────────────────────────────────
+
+function renderShippingView() {
+  renderProductGrid(catalog.getAll(), 'sh-products-grid', true);
+  renderRequisitions();
+}
+
+function toggleProduct(productId) {
+  const p = catalog.findById(productId);
+  if(shSelectedProducts.has(productId)) { shSelectedProducts.delete(productId); }
+  else { shSelectedProducts.set(productId, {product:p, qty:1}); }
+  renderProductGrid(catalog.getAll(), 'sh-products-grid', true);
+  updateSelectedSummary();
+}
+
+function updateQty(productId, val) {
+  if(shSelectedProducts.has(productId)) {
+    const entry = shSelectedProducts.get(productId);
+    entry.qty = parseInt(val)||1;
+    shSelectedProducts.set(productId, entry);
+    updateSelectedSummary();
+  }
+}
+
+function updateSelectedSummary() {
+  const sumEl = document.getElementById('sh-selected-summary');
+  const txtEl = document.getElementById('sh-summary-text');
+  if(shSelectedProducts.size===0) { sumEl.classList.add('hidden'); return; }
+  sumEl.classList.remove('hidden');
+  const total = [...shSelectedProducts.values()].reduce((s,e)=>s+e.product.unitPrice*e.qty,0);
+  txtEl.textContent = `${shSelectedProducts.size} producto(s) seleccionado(s) — Total estimado: ${fmt(total)}`;
+}
+
+function createRequisition() {
+  const officer = document.getElementById('sh-officer').value.trim();
+  const desc = document.getElementById('sh-desc').value.trim();
+  const priority = document.getElementById('sh-priority').value;
+  if(!officer) { showToast('Ingrese el nombre del responsable','error'); return; }
+  if(shSelectedProducts.size===0) { showToast('Seleccione al menos un producto','error'); return; }
+
+  const items = [...shSelectedProducts.entries()].map(([id,e])=>({ productId:id, quantity:e.qty }));
+  try {
+    const {req, order} = workflow.createRequisition(officer, desc||'Requisición de productos', items, priority);
+    shSelectedProducts.clear();
+    renderShippingView();
+    showToast(`✅ Requisición ${req.id} creada. Pedido ${order.id} generado.`,'success');
+    updateHeaderStats(); updateBadges();
+  } catch(e) { showToast(e.message,'error'); }
+}
+
+function renderRequisitions() {
+  const reqs = reqRepo.getAll().reverse();
+  const el = document.getElementById('requisitions-list');
+  if(!reqs.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-title">Sin requisiciones</div></div>`; return; }
+  el.innerHTML = reqs.slice(0,8).map(r=>`
+    <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;">
+      <div class="flex-between">
+        <span class="mono" style="font-size:11px;color:var(--rosa);">${r.id}</span>
+        ${priorityBadge(r.priority)}
+      </div>
+      <div style="font-size:13px;font-weight:600;margin-top:4px;">${r.description}</div>
+      <div style="font-size:11px;color:var(--muted);">Por: ${r.requestedBy} · ${r.items.length} producto(s)</div>
+      <div style="font-size:10px;color:#bbb;margin-top:4px;">${fmtDate(r.createdAt)}</div>
+    </div>
+  `).join('');
+}
+
+// ─── Buyer View ───────────────────────────────────────────
+
+function renderBuyerView() {
+  const orders = orderRepo.findByStatus('QUOTE_REQUESTED');
+  const el = document.getElementById('buyer-orders-list');
+  if(!orders.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">🤝</div><div class="empty-title">Sin pedidos pendientes</div><div class="empty-desc">Cree una requisición primero</div></div>`; return; }
+  el.innerHTML = orders.map(o=>`
+    <div style="padding:16px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:12px;">
+      <div class="flex-between mb-16">
+        <div><span class="mono" style="color:var(--rosa);">${o.id}</span> ${statusBadge(o.status)}</div>
+        <span style="font-size:11px;color:var(--muted);">${fmtDate(o.createdAt)}</span>
+      </div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">${o.items.length} producto(s) — Total: <strong>${fmt(o.items.reduce((s,i)=>s+i.totalPrice,0))}</strong></div>
+      <div style="font-size:12px;margin-bottom:12px;">
+        ${o.items.slice(0,3).map(i=>`<span style="background:var(--rosa-light);color:var(--rosa-dark);padding:2px 8px;border-radius:10px;font-size:11px;margin-right:4px;">${i.productName} ×${i.quantity}</span>`).join('')}
+        ${o.items.length>3?`<span style="font-size:11px;color:var(--muted);">+${o.items.length-3} más</span>`:''}
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-success btn-sm" onclick="buyerAction('${o.id}',false)">📤 Enviar al Vendedor</button>
+        <button class="btn btn-secondary btn-sm" onclick="buyerAction('${o.id}',true)">👔 Enviar a Supervisor</button>
+        <button class="btn btn-secondary btn-sm" onclick="viewOrder('${o.id}')">👁 Ver</button>
+      </div>
+    </div>
+  `).join('');
+
+  // Also show orders with sent quotes for buyer to review
+  const quoteSent = orderRepo.getAll().filter(o=>o.status==='QUOTE_SENT'&&o.quote);
+  if(quoteSent.length) {
+    el.innerHTML += `<div class="card-title mt-16" style="margin-top:20px;">📩 Cotizaciones para Revisar</div>`;
+    el.innerHTML += quoteSent.map(o=>`
+      <div style="padding:16px;border:1.5px solid var(--rosa-light);border-radius:12px;margin-bottom:12px;background:#fff8fc;">
+        <div class="flex-between mb-16">
+          <div><span class="mono" style="color:var(--rosa);">${o.id}</span> ${statusBadge(o.status)}</div>
+          <strong style="color:var(--rosa-dark);">${fmt(o.quote.totalAmount)}</strong>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">Vendedor: ${o.seller||'—'} · ${o.quote.items.length} ítem(s) · ${o.quote.isRevised?'<span style="color:var(--warning);">📝 Cotización Revisada</span>':''}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" onclick="buyerReviewQuote('${o.id}',true)">✅ Aceptar Cotización</button>
+          <button class="btn btn-danger btn-sm" onclick="buyerReviewQuote('${o.id}',false)">✗ Rechazar</button>
+          <button class="btn btn-secondary btn-sm" onclick="viewOrder('${o.id}')">👁 Ver Detalle</button>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function buyerAction(orderId, needsReview) {
+  const name = document.getElementById('buyer-name').value.trim() || 'Agente Comprador';
+  const o = workflow.buyerPrepareRFQ(orderId, name, needsReview);
+  if(o) { showToast(needsReview?`RFQ enviada a supervisor`:`RFQ enviada al vendedor`,'success'); renderBuyerView(); updateHeaderStats(); updateBadges(); }
+}
+
+function buyerReviewQuote(orderId, accept) {
+  const name = document.getElementById('buyer-name').value.trim() || 'Agente Comprador';
+  const notes = accept ? 'Cotización aceptada por el comprador' : 'Cotización no satisfactoria';
+  workflow.buyerReviewQuote(orderId, name, accept, notes);
+  showToast(accept ? '✅ Cotización aceptada, pedido colocado' : '✗ Cotización rechazada', accept?'success':'error');
+  renderBuyerView(); updateHeaderStats(); updateBadges();
+}
+
+// ─── Supervisor View ──────────────────────────────────────
+
+function renderSupervisorView() {
+  const orders = orderRepo.findByStatus('QUOTE_UNDER_REVIEW');
+  const el = document.getElementById('supervisor-orders-list');
+  if(!orders.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">👔</div><div class="empty-title">Sin solicitudes pendientes</div></div>`; return; }
+  el.innerHTML = orders.map(o=>`
+    <div style="padding:16px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:12px;">
+      <div class="flex-between mb-16">
+        <div><span class="mono" style="color:var(--rosa);">${o.id}</span> ${statusBadge(o.status)}</div>
+        <span style="font-size:11px;color:var(--muted);">${fmtDate(o.createdAt)}</span>
+      </div>
+      <div style="font-size:13px;margin-bottom:8px;">Agente comprador: <strong>${o.buyerAgent||'—'}</strong></div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">${o.items.length} producto(s) — <strong>${fmt(o.items.reduce((s,i)=>s+i.totalPrice,0))}</strong></div>
+      <div class="form-group">
+        <label class="form-label">Notas de evaluación</label>
+        <input class="form-control" id="sup-notes-${o.id}" placeholder="Ej: Aprobado, verificar precios..." style="margin-bottom:8px;"/>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-success btn-sm" onclick="supervisorAction('${o.id}',true)">✅ Aprobar</button>
+        <button class="btn btn-danger btn-sm" onclick="supervisorAction('${o.id}',false)">✗ Rechazar</button>
+        <button class="btn btn-secondary btn-sm" onclick="viewOrder('${o.id}')">👁 Ver</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function supervisorAction(orderId, approve) {
+  const name = document.getElementById('sup-name').value.trim() || 'Supervisor';
+  const notes = document.getElementById(`sup-notes-${orderId}`)?.value || '';
+  workflow.supervisorEvaluate(orderId, name, approve, notes);
+  showToast(approve ? '✅ Solicitud aprobada' : '✗ Solicitud rechazada', approve?'success':'error');
+  renderSupervisorView(); updateHeaderStats(); updateBadges();
+}
+
+// ─── Seller View ──────────────────────────────────────────
+
+function renderSellerView() {
+  const statuses = ['QUOTE_SENT','QUOTE_APPROVED','ORDER_PLACED','ORDER_ACCEPTED','FULFILLING','INVOICED'];
+  const orders = orderRepo.getAll().filter(o=>statuses.includes(o.status));
+  const el = document.getElementById('seller-orders-list');
+  if(!orders.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">💼</div><div class="empty-title">Sin pedidos por atender</div></div>`; return; }
+  el.innerHTML = orders.map(o=>sellerOrderCard(o)).join('');
+}
+
+function sellerOrderCard(o) {
+  let actions = '';
+  const name = `document.getElementById('seller-name').value.trim()||'Vendedor'`;
+  if(o.status==='QUOTE_SENT'&&!o.quote) {
+    actions = `
+      <button class="btn btn-success btn-sm" onclick="openSellerQuoteModal('${o.id}',true)">📝 Preparar Cotización</button>
+      <button class="btn btn-danger btn-sm" onclick="sellerDecline('${o.id}')">✗ No Cotizar</button>`;
+  } else if(o.status==='QUOTE_APPROVED') {
+    actions = `<button class="btn btn-primary btn-sm" onclick="openSellerQuoteModal('${o.id}',false)">📤 Enviar Cotización</button>`;
+  } else if(o.status==='ORDER_PLACED') {
+    actions = `
+      <button class="btn btn-success btn-sm" onclick="sellerOrderReview('${o.id}',true)">✅ Aceptar Pedido</button>
+      <button class="btn btn-danger btn-sm" onclick="sellerOrderReview('${o.id}',false)">✗ Rechazar</button>`;
+  } else if(o.status==='ORDER_ACCEPTED') {
+    actions = `<button class="btn btn-primary btn-sm" onclick="sellerFulfill('${o.id}')">🔄 Preparar Despacho</button>`;
+  } else if(o.status==='FULFILLING') {
+    actions = `<button class="btn btn-primary btn-sm" onclick="openInvoiceModal('${o.id}')">🧾 Generar Factura</button>`;
+  } else if(o.status==='INVOICED') {
+    actions = `<button class="btn btn-success btn-sm" onclick="receivePayment('${o.id}')">💰 Registrar Pago</button>`;
+  }
+  return `
+    <div style="padding:16px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:12px;">
+      <div class="flex-between mb-16">
+        <div><span class="mono" style="color:var(--rosa);">${o.id}</span> ${statusBadge(o.status)}</div>
+        <span style="font-size:11px;color:var(--muted);">${fmtDate(o.updatedAt)}</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+        ${o.items.length} producto(s) · 
+        ${o.quote?`<strong>Cotización: ${fmt(o.quote.totalAmount)}</strong>`:`Estimado: ${fmt(o.items.reduce((s,i)=>s+i.totalPrice,0))}`}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${actions}
+        <button class="btn btn-secondary btn-sm" onclick="viewOrder('${o.id}')">👁 Ver</button>
+      </div>
+    </div>`;
+}
+
+function openSellerQuoteModal(orderId, needsReview) {
+  const o = orderRepo.findById(orderId);
+  if(!o) return;
+  pendingQuoteOrderId = orderId;
+  document.getElementById('modal-sq-id').textContent = `Pedido: ${orderId}`;
+  const items = o.items;
+  document.getElementById('modal-sq-items').innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Producto</th><th>Cant</th><th>Precio Unit</th><th>Total</th></tr></thead>
+        <tbody>${items.map(i=>`
+          <tr>
+            <td>${i.productName}</td>
+            <td class="mono">${i.quantity}</td>
+            <td class="mono"><input type="number" id="qp-${i.productId}" value="${i.unitPrice}" 
+              style="width:90px;padding:4px 8px;border:1.5px solid var(--border);border-radius:6px;font-family:'DM Mono',monospace;"
+              oninput="recalcQuoteTotal()"/></td>
+            <td class="mono" id="qt-${i.productId}">${fmt(i.totalPrice)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  recalcQuoteTotal();
+  document.getElementById('modal-sq-notes').value = '';
+  openModal('modal-seller-quote');
+}
+
+function recalcQuoteTotal() {
+  const o = orderRepo.findById(pendingQuoteOrderId);
+  if(!o) return;
+  let total = 0;
+  o.items.forEach(i=>{
+    const inp = document.getElementById(`qp-${i.productId}`);
+    const price = inp ? parseFloat(inp.value)||i.unitPrice : i.unitPrice;
+    const t = price * i.quantity;
+    total += t;
+    const el = document.getElementById(`qt-${i.productId}`);
+    if(el) el.textContent = fmt(t);
+  });
+  document.getElementById('modal-sq-total').textContent = `Total cotización: ${fmt(total)}`;
+}
+
+function submitQuote() {
+  const o = orderRepo.findById(pendingQuoteOrderId);
+  if(!o) return;
+  const name = document.getElementById('seller-name').value.trim() || 'Vendedor';
+  const notes = document.getElementById('modal-sq-notes').value;
+  const quoteItems = o.items.map(i=>{
+    const inp = document.getElementById(`qp-${i.productId}`);
+    const price = inp ? parseFloat(inp.value)||i.unitPrice : i.unitPrice;
+    return { productId:i.productId, productName:i.productName, quantity:i.quantity, unitPrice:price, totalPrice:price*i.quantity };
+  });
+  if(o.status==='QUOTE_SENT') { workflow.sellerReviewRequest(pendingQuoteOrderId, name, true, 'Decide cotizar'); }
+  workflow.sellerPrepareQuote(pendingQuoteOrderId, name, quoteItems, notes);
+  closeModal('modal-seller-quote');
+  showToast('📤 Cotización enviada al comprador','success');
+  renderSellerView(); updateHeaderStats(); updateBadges();
+}
+
+function sellerDecline(orderId) {
+  const name = document.getElementById('seller-name').value.trim() || 'Vendedor';
+  workflow.sellerReviewRequest(orderId, name, false, 'Vendedor no puede cotizar en este momento');
+  showToast('Solicitud declinada','error');
+  renderSellerView(); updateHeaderStats(); updateBadges();
+}
+
+function sellerOrderReview(orderId, accept) {
+  const name = document.getElementById('seller-name').value.trim() || 'Vendedor';
+  workflow.sellerOrderReview(orderId, name, accept, accept?'Pedido aceptado':'Pedido no puede ser procesado, cotización revisada enviada');
+  showToast(accept?'✅ Pedido aceptado':'Pedido rechazado, cotización revisada enviada', accept?'success':'error');
+  renderSellerView(); updateHeaderStats(); updateBadges();
+}
+
+function sellerFulfill(orderId) {
+  const name = document.getElementById('seller-name').value.trim() || 'Vendedor';
+  workflow.sellerFulfill(orderId, name);
+  openInvoiceModal(orderId);
+}
+
+function openInvoiceModal(orderId) {
+  const o = orderRepo.findById(orderId);
+  if(!o) return;
+  // inline prompt via a simple confirm
+  const note = prompt(`Nota de entrega para el pedido ${orderId}:`, 'Entrega en bodega principal, turno mañana');
+  if(note===null) return;
+  const name = document.getElementById('seller-name').value.trim() || 'Vendedor';
+  if(o.status==='FULFILLING') {
+    workflow.generateInvoice(orderId, name, note);
+    showToast('🧾 Factura generada','success');
+  }
+  renderSellerView(); updateHeaderStats(); updateBadges();
+}
+
+function receivePayment(orderId) {
+  const name = document.getElementById('seller-name').value.trim() || 'Vendedor';
+  workflow.receivePayment(orderId, name);
+  showToast('💰 Pago registrado','success');
+  renderSellerView(); updateHeaderStats(); updateBadges();
+}
+
+// ─── Receive Agent View ───────────────────────────────────
+
+function renderReceiveView() {
+  const orders = orderRepo.getAll().filter(o=>['PAYMENT_RECEIVED','DELIVERED'].includes(o.status));
+  const el = document.getElementById('receive-orders-list');
+  if(!orders.length) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">📥</div><div class="empty-title">Sin pedidos por recibir</div></div>`; return; }
+  el.innerHTML = orders.map(o=>`
+    <div style="padding:16px;border:1.5px solid var(--border);border-radius:12px;margin-bottom:12px;">
+      <div class="flex-between mb-16">
+        <div><span class="mono" style="color:var(--rosa);">${o.id}</span> ${statusBadge(o.status)}</div>
+        ${o.invoice?`<div style="font-size:12px;"><span class="mono">${o.invoice.id}</span> · <strong>${fmt(o.invoice.amount)}</strong></div>`:''}
+      </div>
+      ${o.invoice?`<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Nota entrega: ${o.invoice.deliveryNote}</div>`:''}
+      <div style="font-size:13px;margin-bottom:12px;">${o.items.length} producto(s) del pedido</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${o.status==='PAYMENT_RECEIVED'?`<button class="btn btn-success btn-sm" onclick="confirmDelivery('${o.id}')">📦 Confirmar Recepción</button>`:''}
+        ${o.status==='DELIVERED'?`<button class="btn btn-primary btn-sm" onclick="completeOrder('${o.id}')">🌹 Completar Pedido</button>`:''}
+        <button class="btn btn-secondary btn-sm" onclick="viewOrder('${o.id}')">👁 Ver</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function confirmDelivery(orderId) {
+  const name = document.getElementById('recv-name').value.trim() || 'Agente Receptor';
+  const notes = prompt('Observaciones de la recepción:', 'Producto recibido en buen estado, completo');
+  if(notes===null) return;
+  workflow.confirmDelivery(orderId, name, notes);
+  showToast('📦 Producto recibido','success');
+  renderReceiveView(); updateHeaderStats(); updateBadges();
+}
+
+function completeOrder(orderId) {
+  const name = document.getElementById('recv-name').value.trim() || 'Agente Receptor';
+  workflow.completeOrder(orderId, name);
+  showToast('🌹 ¡Pedido completado exitosamente!','success');
+  renderReceiveView(); updateHeaderStats(); updateBadges();
+}
+
+// ─── Order Detail Modal ───────────────────────────────────
+
+function viewOrder(orderId) {
+  const o = orderRepo.findById(orderId);
+  if(!o) return;
+  document.getElementById('modal-order-title').textContent = `Pedido ${o.id}`;
+  document.getElementById('modal-order-id').textContent = `Requisición: ${o.requisitionId} · Creado: ${fmtDate(o.createdAt)}`;
+
+  const total = o.quote ? o.quote.totalAmount : o.items.reduce((s,i)=>s+i.totalPrice,0);
+
+  document.getElementById('modal-order-content').innerHTML = `
+    <div class="flex-gap mb-16">
+      ${statusBadge(o.status)}
+      <span style="font-size:13px;font-weight:700;color:var(--rosa-dark);">${fmt(total)}</span>
+    </div>
+
+    <div class="grid-2 mb-16">
+      <div><div class="form-label">Oficina de Envíos</div><div>🚢 ${o.shippingOffice||'—'}</div></div>
+      <div><div class="form-label">Agente Comprador</div><div>🤝 ${o.buyerAgent||'—'}</div></div>
+      <div><div class="form-label">Supervisor</div><div>👔 ${o.supervisor||'—'}</div></div>
+      <div><div class="form-label">Vendedor</div><div>💼 ${o.seller||'—'}</div></div>
+      <div><div class="form-label">Agente Receptor</div><div>📥 ${o.receiveAgent||'—'}</div></div>
+      <div><div class="form-label">Revisión Supervisor</div><div>${o.needsSupervisorReview?'✅ Sí':'❌ No'}</div></div>
+    </div>
+
+    <hr class="divider"/>
+    <div class="card-title">🛒 Productos Solicitados</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Producto</th><th>Cant</th><th>Precio Unit</th><th>Total</th></tr></thead>
+        <tbody>
+          ${o.items.map(i=>`<tr>
+            <td>${i.productName}</td>
+            <td class="mono">${i.quantity}</td>
+            <td class="mono">${fmt(i.unitPrice)}</td>
+            <td class="mono fw-700">${fmt(i.totalPrice)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    ${o.quote?`
+    <hr class="divider"/>
+    <div class="card-title">📄 Cotización ${o.quote.id}${o.quote.isRevised?' <span style="color:var(--warning);font-size:12px;">(Revisada)</span>':''}</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Producto</th><th>Cant</th><th>Precio Unit</th><th>Total</th></tr></thead>
+        <tbody>
+          ${o.quote.items.map(i=>`<tr>
+            <td>${i.productName}</td>
+            <td class="mono">${i.quantity}</td>
+            <td class="mono">${fmt(i.unitPrice)}</td>
+            <td class="mono fw-700">${fmt(i.totalPrice)}</td>
+          </tr>`).join('')}
+          <tr><td colspan="3" class="fw-700 text-right">Total Cotización:</td><td class="mono fw-700" style="color:var(--rosa-dark);">${fmt(o.quote.totalAmount)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    ${o.quote.notes?`<div class="alert alert-info mt-16"><span>📝</span>${o.quote.notes}</div>`:''}
+    `:''}
+
+    ${o.invoice?`
+    <hr class="divider"/>
+    <div class="card-title">🧾 Factura ${o.invoice.id}</div>
+    <div class="grid-2">
+      <div><div class="form-label">Monto</div><div class="fw-700" style="color:var(--rosa-dark);">${fmt(o.invoice.amount)}</div></div>
+      <div><div class="form-label">Estado Pago</div><div>${o.invoice.isPaid?'<span class="badge badge-success">💰 Pagado</span>':'<span class="badge badge-warning">⏳ Pendiente</span>'}</div></div>
+    </div>
+    <div><div class="form-label">Nota de Entrega</div><div style="font-size:13px;">${o.invoice.deliveryNote}</div></div>
+    `:''}
+
+    <hr class="divider"/>
+    <div class="card-title">📜 Historial del Pedido</div>
+    <div class="timeline">
+      ${o.history.map(h=>`
+        <div class="timeline-item">
+          <div class="timeline-dot">${roleIcon(h.role)}</div>
+          <div class="timeline-content">
+            <div class="timeline-status">${h.status.replace(/_/g,' ')}</div>
+            <div class="timeline-actor">${h.actor} <span style="font-size:10px;color:#bbb;">(${h.role})</span></div>
+            ${h.notes?`<div class="timeline-notes">${h.notes}</div>`:''}
+            <div class="timeline-time">${fmtDate(h.timestamp)}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  openModal('modal-order');
+}
+
+// ─── Bootstrap ───────────────────────────────────────────
+
+showView('dashboard');
+</script>
+</body>
+</html>
